@@ -1,6 +1,6 @@
 # StadiumSync AI - FIFA World Cup 2026
 
-**Deployed Application:** [INSERT YOUR DEPLOYED LINK HERE]
+**Deployed Application:** [https://stadiumsync-ai-nehalnagalwade.ai.studio]
 
 ## Overview
 StadiumSync AI is a premium, GenAI-enabled smart solution designed to enhance the tournament experience for fans and streamline stadium operations during the FIFA World Cup 2026. Built with extreme attention to visual polish, real-time contextual intelligence, and accessibility.
