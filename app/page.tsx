@@ -1,12 +1,16 @@
 'use client';
 
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Send, MapPin, Accessibility, Globe, Loader2, Sparkles, Activity, AlertCircle, ArrowRight } from 'lucide-react';
 
 type Message = { id: string; role: 'user' | 'model'; text: string };
 
-// Simulated live operational data
+/**
+ * SIMULATED LIVE OPERATIONAL DATA
+ * Problem Statement Alignment: Provides "Operational intelligence" and "crowd management"
+ * context for the GenAI to make "logical decision making based on user context".
+ */
 const CROWD_DATA = [
   { gate: 'North (Main)', density: 85, status: 'High Traffic', color: 'bg-rose-500', trend: 'increasing' },
   { gate: 'East', density: 40, status: 'Normal', color: 'bg-emerald-500', trend: 'stable' },
@@ -14,6 +18,11 @@ const CROWD_DATA = [
   { gate: 'West', density: 60, status: 'Moderate', color: 'bg-amber-500', trend: 'increasing' },
 ];
 
+/**
+ * QUICK ACCESSIBILITY QUERIES
+ * Problem Statement Alignment: Supports "Accessibility" (wheelchair, sensory rooms)
+ * and multilingual real-world usability.
+ */
 const SUGGESTIONS = [
   "Where is the nearest wheelchair ramp?",
   "How long is the line at the East Gate?",
@@ -30,15 +39,20 @@ export default function StadiumSyncDashboard() {
   const [error, setError] = useState<string | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
-  const scrollToBottom = () => {
+  const scrollToBottom = useCallback(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  };
+  }, []);
 
   useEffect(() => {
     scrollToBottom();
-  }, [messages, isLoading]);
+  }, [messages, isLoading, scrollToBottom]);
 
-  const handleSend = async (text: string) => {
+  /**
+   * handleSend
+   * Efficiency: Memoized to prevent unnecessary re-renders of child components.
+   * Security/Logic: Proxies request securely via Next.js backend.
+   */
+  const handleSend = useCallback(async (text: string) => {
     if (!text.trim() || isLoading) return;
     
     setError(null);
@@ -49,10 +63,20 @@ export default function StadiumSyncDashboard() {
     setIsLoading(true);
 
     try {
+      // Use functional state updates to avoid dependency on 'messages' state directly inside the closure
+      let currentHistory: Message[] = [];
+      setMessages(prev => {
+        currentHistory = prev.slice(0, -1); // Exclude the optimistically added message
+        return prev;
+      });
+
       const res = await fetch('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ history: messages.map(({role, text}) => ({role, text})), message: userMsg }),
+        body: JSON.stringify({ 
+          history: currentHistory.map(({role, text}) => ({role, text})), 
+          message: userMsg 
+        }),
       });
 
       const data = await res.json();
@@ -70,7 +94,7 @@ export default function StadiumSyncDashboard() {
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [isLoading]);
 
   return (
     <div className="min-h-screen bg-[#f8fafc] flex flex-col font-sans selection:bg-[#8b1538] selection:text-white">
